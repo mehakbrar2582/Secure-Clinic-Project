@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="SecureClinic — Admin dashboard. Manage users, appointments, and view audit logs." />
+  <title>Admin Dashboard — SecureClinic</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+<nav class="navbar" role="navigation" aria-label="Main navigation">
+  <div class="navbar-brand">
+    <span>🏥</span> Secure<span>Clinic</span>
+    <span style="font-size:.7rem;background:rgba(255,0,0,.2);padding:.15rem .5rem;border-radius:20px;margin-left:.5rem;color:#ff9999;">ADMIN</span>
+  </div>
+  <div class="navbar-right">
+    <span class="navbar-user" id="nav-user-name"></span>
+    <button class="btn btn-outline btn-sm" id="btn-logout">Sign Out</button>
+  </div>
+</nav>
+
+<div class="dashboard">
+
+  <aside class="sidebar" role="complementary" aria-label="Admin navigation">
+    <div class="sidebar-user">
+      <div class="sidebar-avatar" id="sidebar-initials" aria-hidden="true">A</div>
+      <div class="sidebar-name"  id="sidebar-name">Admin</div>
+      <div class="sidebar-role"  id="sidebar-role">admin</div>
+    </div>
+
+    <ul class="nav-menu" role="list">
+      <li class="nav-item">
+        <button class="nav-link active" id="nav-users" data-section="users" role="button">
+          <span class="nav-icon">👥</span> Users
+        </button>
+      </li>
+      <li class="nav-item">
+        <button class="nav-link" id="nav-appointments" data-section="appointments" role="button">
+          <span class="nav-icon">📋</span> Appointments
+        </button>
+      </li>
+      <li class="nav-item">
+        <button class="nav-link" id="nav-logs" data-section="logs" role="button">
+          <span class="nav-icon">📊</span> Audit Logs
+        </button>
+      </li>
+    </ul>
+  </aside>
+
+  <main class="main-content" id="main-content" role="main">
+
+    <!-- ── Stat Cards ── -->
+    <div class="stats-grid" aria-label="Dashboard statistics">
+      <div class="stat-card">
+        <div class="stat-icon">👤</div>
+        <div>
+          <div class="stat-value" id="stat-users">—</div>
+          <div class="stat-label">Active Users</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">📅</div>
+        <div>
+          <div class="stat-value" id="stat-today">—</div>
+          <div class="stat-label">Appointments Today</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">⏳</div>
+        <div>
+          <div class="stat-value" id="stat-pending">—</div>
+          <div class="stat-label">Pending Approvals</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Users ── -->
+    <section class="section active" id="section-users" aria-labelledby="users-heading">
+      <div class="page-header">
+        <h2 id="users-heading">User Management</h2>
+        <button class="btn btn-primary btn-sm" id="btn-create-user">+ Create User</button>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3>All Users <span id="total-users-count" style="font-weight:400;color:#6c757d;font-size:.875rem;"></span></h3>
+          <div style="display:flex;gap:.5rem;">
+            <input class="form-control" type="search" id="user-search"
+                   placeholder="Search name or email…" style="width:220px;" aria-label="Search users" />
+            <button class="btn btn-outline btn-sm" id="btn-search-users">Search</button>
+          </div>
+        </div>
+        <div class="card-body" style="padding:0;">
+          <div class="table-wrapper">
+            <table aria-label="User list">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Name</th>
+                  <th>Email</th>
+                  <th>Role</th>
+                  <th>Status</th>
+                  <th>Joined</th>
+                  <th>Toggle</th>
+                </tr>
+              </thead>
+              <tbody id="users-tbody">
+                <tr><td colspan="7" style="text-align:center;padding:2rem;">Loading…</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="pagination" id="users-pagination" aria-label="User pagination"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Appointments ── -->
+    <section class="section" id="section-appointments" aria-labelledby="admin-appts-heading">
+      <div class="page-header">
+        <h2 id="admin-appts-heading">Appointment Management</h2>
+        <select class="form-control" id="appt-filter-status" style="width:180px;" aria-label="Filter appointments by status">
+          <option value="">All Statuses</option>
+          <option value="pending">Pending</option>
+          <option value="confirmed">Confirmed</option>
+          <option value="completed">Completed</option>
+          <option value="cancelled">Cancelled</option>
+        </select>
+      </div>
+
+      <div class="card">
+        <div class="card-body" style="padding:0;">
+          <div class="table-wrapper">
+            <table aria-label="Appointments list">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Patient</th>
+                  <th>Doctor</th>
+                  <th>Date &amp; Time</th>
+                  <th>Current Status</th>
+                  <th>Update Status</th>
+                </tr>
+              </thead>
+              <tbody id="admin-appts-tbody">
+                <tr><td colspan="6" style="text-align:center;padding:2rem;">Loading…</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Audit Logs ── -->
+    <section class="section" id="section-logs" aria-labelledby="logs-heading">
+      <div class="page-header">
+        <h2 id="logs-heading">Audit Logs</h2>
+        <button class="btn btn-outline btn-sm" onclick="loadAuditLogs()">↻ Refresh</button>
+      </div>
+
+      <div class="card">
+        <div class="card-body" style="padding:0;">
+          <div class="table-wrapper">
+            <table aria-label="Audit logs">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Timestamp</th>
+                  <th>User</th>
+                  <th>Action</th>
+                  <th>IP Address</th>
+                  <th>User Agent</th>
+                </tr>
+              </thead>
+              <tbody id="logs-tbody">
+                <tr><td colspan="6" style="text-align:center;padding:2rem;">Loading…</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="pagination" id="logs-pagination" aria-label="Logs pagination"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- ── Create User Modal ── -->
+<div class="modal-overlay hidden" id="modal-create-user" role="dialog"
+     aria-modal="true" aria-labelledby="modal-user-title">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="modal-user-title">Create New User</h3>
+      <button class="modal-close" id="modal-close-user" aria-label="Close modal">&times;</button>
+    </div>
+    <div class="modal-body">
+      <form id="form-create-user" novalidate>
+        <div class="form-group">
+          <label class="form-label" for="cu-name">Full Name</label>
+          <input class="form-control" type="text" id="cu-name" required placeholder="Dr. Jane Smith" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="cu-email">Email Address</label>
+          <input class="form-control" type="email" id="cu-email" required placeholder="jane@secureclinic.com" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="cu-password">Temporary Password</label>
+          <input class="form-control" type="password" id="cu-password" required
+                 placeholder="Min 8 chars, uppercase, number, symbol" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="cu-role">Role</label>
+          <select class="form-control" id="cu-role" required>
+            <option value="doctor">Doctor</option>
+            <option value="admin">Admin</option>
+          </select>
+        </div>
+        <div class="form-group" id="specialty-row">
+          <label class="form-label" for="cu-specialty">Specialty</label>
+          <input class="form-control" type="text" id="cu-specialty" placeholder="e.g. Cardiology" />
+        </div>
+        <div class="form-group" id="days-row">
+          <label class="form-label" for="cu-days">Available Days</label>
+          <input class="form-control" type="text" id="cu-days" placeholder="e.g. Mon,Tue,Wed" />
+        </div>
+        <div class="modal-footer" style="padding:0;border:none;margin-top:1rem;">
+          <button type="button" class="btn btn-outline" id="modal-close-user-2"
+                  onclick="document.getElementById('modal-create-user').classList.add('hidden')">
+            Cancel
+          </button>
+          <button type="submit" class="btn btn-primary" id="btn-submit-create">Create User</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div id="toast-container" aria-live="polite" aria-atomic="false"></div>
+
+<script src="js/auth.js"></script>
+<script src="js/admin.js"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const user = window.SecureClinicAuth.getUser();
+    if (user) document.getElementById('nav-user-name').textContent = user.fullName;
+  });
+</script>
+</body>
+</html>

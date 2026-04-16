@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="SecureClinic — Secure online clinic appointment booking system. Sign in or create an account." />
+  <title>SecureClinic — Sign In</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+<main class="auth-page" id="auth-page">
+
+  <div class="auth-card">
+    <!-- Logo -->
+    <div class="auth-logo">
+      <div class="auth-logo-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+          <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 3c1.93 0 3.5 1.57 3.5 3.5S13.93 13 12 13s-3.5-1.57-3.5-3.5S10.07 6 12 6zm7 13H5v-.23c0-.62.28-1.2.76-1.58C7.47 15.82 9.64 15 12 15s4.53.82 6.24 2.19c.48.38.76.97.76 1.58V19z"/>
+        </svg>
+      </div>
+      <h1 class="auth-title">SecureClinic</h1>
+      <p class="auth-subtitle">Secure appointment booking for patients &amp; clinicians</p>
+    </div>
+
+    <!-- Tabs -->
+    <div class="auth-tabs" role="tablist">
+      <button class="auth-tab active" id="tab-login"    role="tab" aria-selected="true"  aria-controls="form-login">Sign In</button>
+      <button class="auth-tab"        id="tab-register" role="tab" aria-selected="false" aria-controls="form-register">Create Account</button>
+    </div>
+
+    <!-- Alert areas -->
+    <div id="alert-login"    class="alert hidden"    role="alert" aria-live="polite"></div>
+    <div id="alert-register" class="alert hidden"    role="alert" aria-live="polite"></div>
+
+    <!-- ── Login Form ── -->
+    <form id="form-login" novalidate>
+      <div class="form-group">
+        <label class="form-label" for="login-email">Email Address</label>
+        <input class="form-control" type="email" id="login-email"
+               name="email" autocomplete="email" required
+               placeholder="you@example.com" />
+        <div class="form-error" id="err-login-email"></div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="login-password">Password</label>
+        <input class="form-control" type="password" id="login-password"
+               name="password" autocomplete="current-password" required
+               placeholder="Your password" />
+        <div class="form-error" id="err-login-password"></div>
+      </div>
+
+      <button class="btn btn-primary btn-full btn-lg mt-2" type="submit" id="btn-login">
+        Sign In
+      </button>
+    </form>
+
+    <!-- ── Register Form ── -->
+    <form id="form-register" class="hidden" novalidate>
+      <div class="form-group">
+        <label class="form-label" for="reg-name">Full Name</label>
+        <input class="form-control" type="text" id="reg-name"
+               name="fullName" autocomplete="name" required
+               placeholder="Jane Smith" />
+        <div class="form-error" id="err-reg-name"></div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="reg-email">Email Address</label>
+        <input class="form-control" type="email" id="reg-email"
+               name="email" autocomplete="email" required
+               placeholder="you@example.com" />
+        <div class="form-error" id="err-reg-email"></div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="reg-password">Password</label>
+        <input class="form-control" type="password" id="reg-password"
+               name="password" autocomplete="new-password" required
+               placeholder="Min 8 chars, uppercase, number, symbol" />
+        <div id="password-strength" class="progress-wrap mt-1">
+          <div class="progress-bar"></div>
+        </div>
+        <div id="strength-text" style="font-size:.78rem;color:#6c757d;margin-top:.25rem;"></div>
+        <div class="form-error" id="err-reg-password"></div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="reg-confirm">Confirm Password</label>
+        <input class="form-control" type="password" id="reg-confirm"
+               name="confirmPassword" autocomplete="new-password" required
+               placeholder="Repeat your password" />
+        <div class="form-error" id="err-reg-confirm"></div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="reg-role">Account Type</label>
+        <select class="form-control" id="reg-role" disabled>
+          <option value="patient">Patient</option>
+        </select>
+        <div style="font-size:.78rem;color:#6c757d;margin-top:.3rem;">
+          Doctors and administrators are created by clinic admins.
+        </div>
+      </div>
+
+      <button class="btn btn-primary btn-full btn-lg mt-2" type="submit" id="btn-register">
+        Create Account
+      </button>
+    </form>
+
+    <p class="text-center mt-2" style="font-size:.8rem;color:#6c757d;">
+      Protected by SecureClinic security controls.
+      <br>All data encrypted in transit via HTTPS.
+    </p>
+  </div>
+
+</main>
+
+<script src="js/auth.js"></script>
+</body>
+</html>

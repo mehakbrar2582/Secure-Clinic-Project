@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="SecureClinic — Doctor dashboard. Manage your schedule and patient appointments." />
+  <title>Doctor Dashboard — SecureClinic</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+<nav class="navbar" role="navigation" aria-label="Main navigation">
+  <div class="navbar-brand">
+    <span>🏥</span> Secure<span>Clinic</span>
+  </div>
+  <div class="navbar-right">
+    <span class="navbar-user" id="nav-user-name"></span>
+    <button class="btn btn-outline btn-sm" id="btn-logout">Sign Out</button>
+  </div>
+</nav>
+
+<div class="dashboard">
+
+  <aside class="sidebar" role="complementary" aria-label="Doctor navigation">
+    <div class="sidebar-user">
+      <div class="sidebar-avatar" id="sidebar-initials" aria-hidden="true">D</div>
+      <div class="sidebar-name"  id="sidebar-name">Doctor</div>
+      <div class="sidebar-role"  id="sidebar-role">doctor</div>
+    </div>
+
+    <ul class="nav-menu" role="list">
+      <li class="nav-item">
+        <button class="nav-link active" id="nav-schedule" data-section="schedule" role="button">
+          <span class="nav-icon">📅</span> Today's Schedule
+        </button>
+      </li>
+      <li class="nav-item">
+        <button class="nav-link" id="nav-appointments" data-section="appointments" role="button">
+          <span class="nav-icon">📋</span> All Appointments
+        </button>
+      </li>
+      <li class="nav-item">
+        <button class="nav-link" id="nav-documents" data-section="documents" role="button">
+          <span class="nav-icon">📁</span> Patient Documents
+        </button>
+      </li>
+    </ul>
+
+    <!-- Quick stats in sidebar -->
+    <div style="padding:1.25rem 1rem;margin-top:auto;border-top:1px solid rgba(255,255,255,.1);">
+      <div style="font-size:.75rem;color:rgba(255,255,255,.5);text-transform:uppercase;margin-bottom:.5rem;">Today</div>
+      <div style="font-size:1.8rem;font-weight:700;color:white;" id="stat-today">—</div>
+      <div style="font-size:.8rem;color:rgba(255,255,255,.6);">appointments</div>
+      <div style="font-size:.75rem;color:rgba(255,255,255,.5);text-transform:uppercase;margin:1rem 0 .5rem;">Total</div>
+      <div style="font-size:1.8rem;font-weight:700;color:white;" id="stat-total">—</div>
+      <div style="font-size:.8rem;color:rgba(255,255,255,.6);">all appointments</div>
+    </div>
+  </aside>
+
+  <main class="main-content" id="main-content" role="main">
+
+    <!-- ── Today's Schedule ── -->
+    <section class="section active" id="section-schedule" aria-labelledby="schedule-heading">
+      <div class="page-header">
+        <h2 id="schedule-heading">Today's Schedule</h2>
+        <button class="btn btn-outline btn-sm" onclick="loadTodaySchedule()">↻ Refresh</button>
+      </div>
+      <div id="schedule-list">
+        <div class="loading-overlay"><span class="spinner"></span> Loading schedule…</div>
+      </div>
+    </section>
+
+    <!-- ── All Appointments ── -->
+    <section class="section" id="section-appointments" aria-labelledby="all-appts-heading">
+      <div class="page-header">
+        <h2 id="all-appts-heading">All Appointments</h2>
+        <div style="display:flex;gap:.75rem;align-items:center;">
+          <label class="form-label" for="filter-status" style="margin:0;white-space:nowrap;">Filter:</label>
+          <select class="form-control" id="filter-status" style="width:160px;" aria-label="Filter by status">
+            <option value="">All Statuses</option>
+            <option value="pending">Pending</option>
+            <option value="confirmed">Confirmed</option>
+            <option value="completed">Completed</option>
+            <option value="cancelled">Cancelled</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-body" style="padding:0;">
+          <div class="table-wrapper">
+            <table aria-label="All appointments">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Patient</th>
+                  <th>Date</th>
+                  <th>Time Slot</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="all-appts-tbody">
+                <tr><td colspan="6" style="text-align:center;padding:2rem;">Loading…</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Patient Documents ── -->
+    <section class="section" id="section-documents" aria-labelledby="docs-heading">
+      <div class="page-header">
+        <h2 id="docs-heading">Patient Documents</h2>
+        <button class="btn btn-outline btn-sm" onclick="loadPatientDocuments()">↻ Refresh</button>
+      </div>
+
+      <div class="card">
+        <div class="card-body" style="padding:0;">
+          <div class="table-wrapper">
+            <table aria-label="Patient documents">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Uploaded By</th>
+                  <th>File Name</th>
+                  <th>Type</th>
+                  <th>Download</th>
+                </tr>
+              </thead>
+              <tbody id="docs-tbody">
+                <tr><td colspan="5" style="text-align:center;padding:2rem;">Loading…</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<div id="toast-container" aria-live="polite" aria-atomic="false"></div>
+
+<script src="js/auth.js"></script>
+<script src="js/doctor.js"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const user = window.SecureClinicAuth.getUser();
+    if (user) document.getElementById('nav-user-name').textContent = user.fullName;
+  });
+</script>
+</body>
+</html>

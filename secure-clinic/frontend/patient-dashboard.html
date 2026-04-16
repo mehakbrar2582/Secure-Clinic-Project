@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="SecureClinic — Patient dashboard. Book appointments, view your schedule, and manage medical documents." />
+  <title>Patient Dashboard — SecureClinic</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar" role="navigation" aria-label="Main navigation">
+  <div class="navbar-brand">
+    <span>🏥</span> Secure<span>Clinic</span>
+  </div>
+  <div class="navbar-right">
+    <span class="navbar-user" id="nav-user-name"></span>
+    <button class="btn btn-outline btn-sm" id="btn-logout">Sign Out</button>
+  </div>
+</nav>
+
+<!-- Dashboard -->
+<div class="dashboard">
+
+  <!-- Sidebar -->
+  <aside class="sidebar" role="complementary" aria-label="Patient navigation">
+    <div class="sidebar-user">
+      <div class="sidebar-avatar" id="sidebar-initials" aria-hidden="true">P</div>
+      <div class="sidebar-name"  id="sidebar-name">Patient</div>
+      <div class="sidebar-role"  id="sidebar-role">patient</div>
+    </div>
+
+    <ul class="nav-menu" role="list">
+      <li class="nav-item">
+        <button class="nav-link active" id="nav-appointments" data-section="appointments" role="button">
+          <span class="nav-icon">📋</span> My Appointments
+        </button>
+      </li>
+      <li class="nav-item">
+        <button class="nav-link" id="nav-book" data-section="book" role="button">
+          <span class="nav-icon">📅</span> Book Appointment
+        </button>
+      </li>
+      <li class="nav-item">
+        <button class="nav-link" id="nav-upload" data-section="upload" role="button">
+          <span class="nav-icon">📤</span> Upload Document
+        </button>
+      </li>
+      <li class="nav-item">
+        <button class="nav-link" id="nav-documents" data-section="documents" role="button">
+          <span class="nav-icon">📁</span> My Documents
+        </button>
+      </li>
+    </ul>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="main-content" id="main-content" role="main">
+
+    <!-- ── My Appointments ── -->
+    <section class="section active" id="section-appointments" aria-labelledby="appts-heading">
+      <div class="page-header">
+        <h2 id="appts-heading">My Appointments</h2>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3>Upcoming &amp; Past Appointments</h3>
+          <button class="btn btn-outline btn-sm" onclick="loadMyAppointments()">↻ Refresh</button>
+        </div>
+        <div class="card-body" style="padding:0;">
+          <div class="table-wrapper">
+            <table id="appointments-table" aria-label="Appointments list">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Date</th>
+                  <th>Time Slot</th>
+                  <th>Doctor</th>
+                  <th>Specialty</th>
+                  <th>Status</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="appointments-tbody">
+                <tr><td colspan="7" style="text-align:center;padding:2rem;">Loading…</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Book Appointment ── -->
+    <section class="section" id="section-book" aria-labelledby="book-heading">
+      <div class="page-header">
+        <h2 id="book-heading">Book an Appointment</h2>
+      </div>
+
+      <div id="book-alert" class="alert hidden" role="alert" aria-live="polite"></div>
+
+      <!-- Doctor Search -->
+      <div class="card">
+        <div class="card-header"><h3>1. Find a Doctor</h3></div>
+        <div class="card-body">
+          <div class="search-bar">
+            <div class="search-input" style="position:relative;">
+              <input class="form-control" type="search" id="filter-doctor-name"
+                     placeholder="Search by doctor name…" aria-label="Search doctors by name" />
+            </div>
+            <select class="form-control" id="filter-specialty" style="width:200px;" aria-label="Filter by specialty">
+              <option value="">All Specialties</option>
+              <option value="Cardiology">Cardiology</option>
+              <option value="General Practice">General Practice</option>
+              <option value="Dermatology">Dermatology</option>
+              <option value="Orthopedics">Orthopedics</option>
+              <option value="Neurology">Neurology</option>
+            </select>
+            <button class="btn btn-primary" id="btn-search-doctors">Search</button>
+          </div>
+          <div class="doctor-grid" id="doctor-grid">
+            <p style="color:#6c757d;">Search for doctors above to get started.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Date & Slot Picker -->
+      <div class="card">
+        <div class="card-header"><h3>2. Choose Date &amp; Time Slot</h3></div>
+        <div class="card-body">
+          <p style="color:#6c757d;font-size:.875rem;margin-bottom:.75rem;">
+            Selected doctor: <strong id="selected-doctor-name">None selected</strong>
+          </p>
+          <div class="form-group">
+            <label class="form-label" for="appt-date">Appointment Date</label>
+            <input class="form-control" type="date" id="appt-date"
+                   style="max-width:220px;"
+                   min="" aria-required="true" />
+          </div>
+          <div>
+            <label class="form-label">Available Time Slots</label>
+            <div id="slot-list" style="display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.5rem;">
+              <span style="color:#6c757d;font-size:.875rem;">Select a date to see available slots.</span>
+            </div>
+            <div style="margin-top:.75rem;font-size:.875rem;color:#0d2b55;">
+              Selected slot: <strong id="selected-slot">None</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Book Form -->
+      <div class="card">
+        <div class="card-header"><h3>3. Confirm Booking</h3></div>
+        <div class="card-body">
+          <form id="form-book" novalidate>
+            <div class="form-group">
+              <label class="form-label" for="appt-notes">Notes (optional)</label>
+              <textarea class="form-control" id="appt-notes" name="notes"
+                        rows="3" maxlength="500"
+                        placeholder="Describe your symptoms or reason for visit…"></textarea>
+            </div>
+            <button class="btn btn-primary" type="submit" id="btn-book">Book Appointment</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Upload Document ── -->
+    <section class="section" id="section-upload" aria-labelledby="upload-heading">
+      <div class="page-header">
+        <h2 id="upload-heading">Upload Medical Document</h2>
+      </div>
+
+      <div id="upload-alert" class="alert hidden" role="alert" aria-live="polite"></div>
+
+      <div class="card">
+        <div class="card-body">
+          <div class="drop-zone" id="drop-zone" role="button" tabindex="0"
+               aria-label="Drop zone for file upload">
+            <div class="drop-zone-icon">📄</div>
+            <div class="drop-zone-text">Drag &amp; drop your file here, or click to browse</div>
+            <div class="drop-zone-hint">Accepted: JPEG, PNG, PDF · Max size: 5 MB</div>
+          </div>
+          <input type="file" id="file-input" accept="image/jpeg,image/png,application/pdf"
+                 class="hidden" aria-hidden="true" />
+          <div id="upload-progress" class="hidden">
+            <div class="progress-wrap mt-2">
+              <div class="progress-bar"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── My Documents ── -->
+    <section class="section" id="section-documents" aria-labelledby="docs-heading">
+      <div class="page-header">
+        <h2 id="docs-heading">My Documents</h2>
+        <button class="btn btn-outline btn-sm" onclick="loadMyDocuments()">↻ Refresh</button>
+      </div>
+
+      <div class="card">
+        <div class="card-body" style="padding:0;">
+          <div class="table-wrapper">
+            <table aria-label="Documents list">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>File Name</th>
+                  <th>Type</th>
+                  <th>Size</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="docs-tbody">
+                <tr><td colspan="5" style="text-align:center;padding:2rem;">Loading…</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<div id="toast-container" aria-live="polite" aria-atomic="false"></div>
+
+<script src="js/auth.js"></script>
+<script src="js/patient.js"></script>
+<script>
+  // Set min date for appointment picker to today
+  document.getElementById('appt-date').min = new Date().toISOString().split('T')[0];
+  // Update navbar user name
+  document.addEventListener('DOMContentLoaded', () => {
+    const user = window.SecureClinicAuth.getUser();
+    if (user) document.getElementById('nav-user-name').textContent = user.fullName;
+  });
+</script>
+</body>
+</html>
